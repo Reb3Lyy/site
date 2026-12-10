@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Старт в науку — Светлая тема</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #f5f9fc;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    position: relative;
+    color: #1a2e3b;
+  }
+
+  /* Сетка на фоне — светлая */
+  .grid {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: 
+      linear-gradient(rgba(0, 150, 120, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 150, 120, 0.06) 1px, transparent 1px);
+    background-size: 50px 50px;
+    z-index: 1;
+    animation: gridMove 20s linear infinite;
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+  }
+
+  @keyframes gridMove {
+    0%   { background-position: 0 0, 0 0; }
+    100% { background-position: 0 50px, 50px 0; }
+  }
+
+  /* Мягкое свечение по центру — светлое */
+  .glow {
+    position: fixed;
+    top: 50%; left: 50%;
+    width: 700px; height: 700px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(0, 180, 150, 0.06) 0%, transparent 70%);
+    z-index: 1;
+    animation: pulse 8s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+    50%      { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+  }
+
+  /* Скан-линия — едва заметная */
+  .scanline {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 180, 150, 0.3), transparent);
+    z-index: 2;
+    animation: scan 10s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes scan {
+    0%   { top: -10px; }
+    100% { top: 100%; }
+  }
+
+  canvas#particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .content {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    color: #1a2e3b;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .content h1 {
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    font-weight: 900;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    color: #007a5e;
+    text-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.8),
+      0 2px 8px rgba(0, 122, 94, 0.15),
+      0 4px 20px rgba(0, 122, 94, 0.08);
+    margin-bottom: 25px;
+    animation: softFlicker 6s infinite;
+  }
+
+  @keyframes softFlicker {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.92; }
+  }
+
+  .content p {
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    color: #2d5a4e;
+    max-width: 600px;
+    line-height: 1.6;
+    letter-spacing: 1px;
+  }
+
+  .line {
+    width: 200px;
+    height: 2px;
+    margin-top: 30px;
+    background: linear-gradient(90deg, transparent, #00967a, transparent);
+    box-shadow: 0 0 12px rgba(0, 150, 122, 0.3);
+    border-radius: 1px;
+  }
+
+  /* ===== Кнопка открытия регистрации ===== */
+  .btn-register {
+    position: relative;
+    z-index: 4;
+    margin-top: 40px;
+    padding: 14px 42px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: linear-gradient(135deg, #00967a, #00b894);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow:
+      0 4px 15px rgba(0, 150, 122, 0.35),
+      0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+    transition: all 0.3s ease;
+    font-family: inherit;
+  }
+
+  .btn-register:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 8px 25px rgba(0, 150, 122, 0.45),
+      0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+    background: linear-gradient(135deg, #00a884, #00c9a0);
+  }
+
+  .btn-register:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 10px rgba(0, 150, 122, 0.3);
+  }
+
+  /* ===== Модальное окно ===== */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(10, 30, 25, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow:
+      0 25px 60px rgba(0, 60, 50, 0.25),
+      0 0 0 1px rgba(0, 150, 122, 0.08);
+    width: 100%;
+    max-width: 420px;
+    padding: 40px 35px 35px;
+    position: relative;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    overflow: hidden;
+  }
+
+  .modal-overlay.active .modal {
+    transform: translateY(0) scale(1);
+  }
+
+  /* Декоративная полоска сверху */
+  .modal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 4px;
+    background: linear-gradient(90deg, #00b894, #00967a, #00c9a0);
+  }
+
+  .modal h2 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #007a5e;
+    text-align: center;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  .modal .subtitle {
+    text-align: center;
+    color: #6b8a80;
+    font-size: 0.9rem;
+    margin-bottom: 28px;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 34px; height: 34px;
+    border: none;
+    background: #f0f5f3;
+    border-radius: 50%;
+    color: #4a6b60;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    line-height: 1;
+  }
+
+  .modal-close:hover {
+    background: #e0ebe7;
+    color: #007a5e;
+    transform: rotate(90deg);
+  }
+
+  /* Поля формы */
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #2d5a4e;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 13px 16px;
+    font-size: 0.95rem;
+    color: #1a2e3b;
+    background: #f7faf9;
+    border: 1.5px solid #dce8e4;
+    border-radius: 10px;
+    outline: none;
+    transition: all 0.25s ease;
+    font-family: inherit;
+  }
+
+  .form-group input::placeholder {
+    color: #a5bdb5;
+  }
+
+  .form-group input:focus {
+    border-color: #00b894;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(0, 184, 148, 0.12);
+  }
+
+  .form-group input.error {
+    border-color: #e74c3c;
+    background: #fef5f4;
+  }
+
+  .form-group .error-msg {
+    display: none;
+    font-size: 0.78rem;
+    color: #e74c3c;
+    margin-top: 5px;
+    font-weight: 500;
+  }
+
+  .form-group input.error ~ .error-msg {
+    display: block;
+  }
+
+  /* Кнопка отправки */
+  .btn-submit {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: linear-gradient(135deg, #00967a, #00b894);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    box-shadow: 0 4px 15px rgba(0, 150, 122, 0.3);
+  }
+
+  .btn-submit:hover {
+    background: linear-gradient(135deg, #00a884, #00c9a0);
+    box-shadow: 0 6px 20px rgba(0, 150, 122, 0.4);
+    transform: translateY(-1px);
+  }
+
+  .btn-submit:active {
+    transform: translateY(0);
+  }
+
+  /* Сообщение об успехе */
+  .success-msg {
+    display: none;
+    text-align: center;
+    padding: 20px 0 5px;
+  }
+
+  .success-msg.show {
+    display: block;
+    animation: fadeInUp 0.4s ease;
+  }
+
+  .success-msg .check-icon {
+    width: 60px; height: 60px;
+    margin: 0 auto 15px;
+    background: #e6f9f3;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: #00b894;
+  }
+
+  .success-msg h3 {
+    color: #007a5e;
+    font-size: 1.3rem;
+    margin-bottom: 8px;
+  }
+
+  .success-msg p {
+    color: #6b8a80;
+    font-size: 0.9rem;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Адаптив */
+  @media (max-width: 480px) {
+    .modal {
+      padding: 32px 22px 28px;
+    }
+    .content h1 {
+      letter-spacing: 4px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <div class="scanline"></div>
+  <canvas id="particles"></canvas>
+
+  <div class="content">
+    <h1>Старт в науку</h1>
+    <p>Наука — это не скучно. Это будущее, которое ты создаёшь сам.</p>
+    <div class="line"></div>
+    <button class="btn-register" id="openModal">Регистрация</button>
+  </div>
+
+  <!-- ===== Модальное окно регистрации ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="closeModal" aria-label="Закрыть">✕</button>
+
+      <div id="formContainer">
+        <h2 id="modalTitle">Регистрация</h2>
+        <p class="subtitle">Присоединяйся к миру науки</p>
+
+        <form id="registerForm" novalidate>
+          <div class="form-group">
+            <label for="name">Имя</label>
+            <input type="text" id="name" name="name" placeholder="Как тебя зовут?" autocomplete="given-name">
+            <span class="error-msg">Введите имя (минимум 2 символа)</span>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email">
+            <span class="error-msg">Введите корректный email</span>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password" placeholder="Минимум 6 символов" autocomplete="new-password">
+            <span class="error-msg">Пароль должен быть не короче 6 символов</span>
+          </div>
+
+          <button type="submit" class="btn-submit">Создать аккаунт</button>
+        </form>
+      </div>
+
+      <div class="success-msg" id="successMsg">
+        <div class="check-icon">✓</div>
+        <h3>Готово!</h3>
+        <p>Аккаунт успешно создан. Добро пожаловать в науку!</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* ===== Частицы (светлая тема) ===== */
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    initParticles();
+  }
+
+  function initParticles() {
+    particles = [];
+    const count = Math.floor((canvas.width * canvas.height) / 16000);
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        r: Math.random() * 1.8 + 0.8
+      });
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Линии между частицами
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 130) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(0, 150, 120, ${0.12 * (1 - dist / 130)})`;
+          ctx.lineWidth = 0.7;
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Сами частицы
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0 || p.x > canvas.width)  p.vx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 150, 120, 0.45)';
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  draw();
+
+  /* ===== Модальное окно регистрации ===== */
+  const overlay    = document.getElementById('modalOverlay');
+  const openBtn    = document.getElementById('openModal');
+  const closeBtn   = document.getElementById('closeModal');
+  const form       = document.getElementById('registerForm');
+  const formBox    = document.getElementById('formContainer');
+  const successBox = document.getElementById('successMsg');
+
+  function openModal() {
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    // Сброс состояния при каждом открытии
+    form.reset();
+    form.querySelectorAll('input').forEach(i => i.classList.remove('error'));
+    formBox.style.display = '';
+    successBox.classList.remove('show');
+    setTimeout(() => document.getElementById('name').focus(), 350);
+  }
+
+  function closeModal() {
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  openBtn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+
+  // Закрытие по клику на фон
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal();
+  });
+
+  // Закрытие по Esc
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('active')) closeModal();
+  });
+
+  // ===== Валидация формы =====
+  const fields = {
+    name:     { el: document.getElementById('name'),     validate: v => v.trim().length >= 2 },
+    email:    { el: document.getElementById('email'),    validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
+    password: { el: document.getElementById('password'), validate: v => v.length >= 6 }
+  };
+
+  // Убираем ошибку при вводе
+  Object.values(fields).forEach(({ el }) => {
+    el.addEventListener('input', () => {
+      if (fields.name.el === el || fields.email.el === el || fields.password.el === el) {
+        if (el.value.trim() !== '') el.classList.remove('error');
+      }
+    });
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let valid = true;
+
+    Object.values(fields).forEach(({ el, validate }) => {
+      if (!validate(el.value)) {
+        el.classList.add('error');
+        valid = false;
+      } else {
+        el.classList.remove('error');
+      }
+    });
+
+    if (!valid) {
+      // Легкая тряска модалки
+      const modal = overlay.querySelector('.modal');
+      modal.style.animation = 'none';
+      modal.offsetHeight; // reflow
+      modal.style.animation = 'shake 0.4s ease';
+      return;
+    }
+
+    // Успешная "регистрация"
+    formBox.style.display = 'none';
+    successBox.classList.add('show');
+
+    // Автоматическое закрытие через 3 секунды
+    setTimeout(() => {
+      closeModal();
+    }, 3000);
+  });
+
+  // Добавляем keyframes для тряски динамически
+  const styleSheet = document.createElement('style');
+  styleSheet.textContent = `
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX(8px); }
+      60%      { transform: translateX(-5px); }
+      80%      { transform: translateX(5px); }
+    }
+  `;
+  document.head.appendChild(styleSheet);
+</script>
+</body>
+</html>
