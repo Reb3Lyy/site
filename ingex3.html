@@ -16,7 +16,6 @@
     color: #1a2e3b;
   }
 
-  /* Сетка на фоне — светлая */
   .grid {
     position: fixed;
     top: 0; left: 0;
@@ -36,7 +35,6 @@
     100% { background-position: 0 50px, 50px 0; }
   }
 
-  /* Мягкое свечение по центру — светлое */
   .glow {
     position: fixed;
     top: 50%; left: 50%;
@@ -52,7 +50,6 @@
     50%      { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
   }
 
-  /* Скан-линия — едва заметная */
   .scanline {
     position: fixed;
     top: 0; left: 0;
@@ -125,7 +122,6 @@
     border-radius: 1px;
   }
 
-  /* ===== Кнопка открытия регистрации ===== */
   .btn-register {
     position: relative;
     z-index: 4;
@@ -160,7 +156,6 @@
     box-shadow: 0 2px 10px rgba(0, 150, 122, 0.3);
   }
 
-  /* ===== Модальное окно ===== */
   .modal-overlay {
     position: fixed;
     top: 0; left: 0;
@@ -196,13 +191,14 @@
     transform: translateY(20px) scale(0.97);
     transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
     overflow: hidden;
+    max-height: 90vh;
+    overflow-y: auto;
   }
 
   .modal-overlay.active .modal {
     transform: translateY(0) scale(1);
   }
 
-  /* Декоративная полоска сверху */
   .modal::before {
     content: '';
     position: absolute;
@@ -250,7 +246,6 @@
     transform: rotate(90deg);
   }
 
-  /* Поля формы */
   .form-group {
     margin-bottom: 18px;
   }
@@ -304,7 +299,6 @@
     display: block;
   }
 
-  /* Кнопка отправки */
   .btn-submit {
     width: 100%;
     padding: 14px;
@@ -333,7 +327,12 @@
     transform: translateY(0);
   }
 
-  /* Сообщение об успехе */
+  .btn-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
   .success-msg {
     display: none;
     text-align: center;
@@ -368,12 +367,36 @@
     font-size: 0.9rem;
   }
 
+  .server-error {
+    display: none;
+    background: #fef5f4;
+    border: 1px solid #e74c3c;
+    color: #c0392b;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .server-error.show {
+    display: block;
+    animation: fadeInUp 0.3s ease;
+  }
+
   @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(10px); }
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  /* Адаптив */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-8px); }
+    40%      { transform: translateX(8px); }
+    60%      { transform: translateX(-5px); }
+    80%      { transform: translateX(5px); }
+  }
+
   @media (max-width: 480px) {
     .modal {
       padding: 32px 22px 28px;
@@ -397,7 +420,6 @@
     <button class="btn-register" id="openModal">Регистрация</button>
   </div>
 
-  <!-- ===== Модальное окно регистрации ===== -->
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button class="modal-close" id="closeModal" aria-label="Закрыть">✕</button>
@@ -406,23 +428,36 @@
         <h2 id="modalTitle">Регистрация</h2>
         <p class="subtitle">Присоединяйся к миру науки</p>
 
+        <div class="server-error" id="serverError"></div>
+
         <form id="registerForm" novalidate>
           <div class="form-group">
-            <label for="name">Имя</label>
-            <input type="text" id="name" name="name" placeholder="Как тебя зовут?" autocomplete="given-name">
-            <span class="error-msg">Введите имя (минимум 2 символа)</span>
+            <label for="surname">Фамилия</label>
+            <input type="text" id="surname" name="surname" placeholder="Иванов" autocomplete="family-name">
+            <span class="error-msg">Минимум 2 символа</span>
           </div>
 
           <div class="form-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email">
-            <span class="error-msg">Введите корректный email</span>
+            <label for="name">Имя</label>
+            <input type="text" id="name" name="name" placeholder="Иван" autocomplete="given-name">
+            <span class="error-msg">Минимум 2 символа</span>
+          </div>
+
+          <div class="form-group">
+            <label for="patronymic">Отчество</label>
+            <input type="text" id="patronymic" name="patronymic" placeholder="Иванович (необязательно)" autocomplete="additional-name">
           </div>
 
           <div class="form-group">
             <label for="password">Пароль</label>
             <input type="password" id="password" name="password" placeholder="Минимум 6 символов" autocomplete="new-password">
-            <span class="error-msg">Пароль должен быть не короче 6 символов</span>
+            <span class="error-msg">Минимум 6 символов</span>
+          </div>
+
+          <div class="form-group">
+            <label for="password_confirm">Повторите пароль</label>
+            <input type="password" id="password_confirm" name="password_confirm" placeholder="Повторите пароль" autocomplete="new-password">
+            <span class="error-msg">Пароли не совпадают</span>
           </div>
 
           <button type="submit" class="btn-submit">Создать аккаунт</button>
@@ -438,7 +473,7 @@
   </div>
 
 <script>
-  /* ===== Частицы (светлая тема) ===== */
+  /* ===== Частицы ===== */
   const canvas = document.getElementById('particles');
   const ctx = canvas.getContext('2d');
   let particles = [];
@@ -466,7 +501,6 @@
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Линии между частицами
     for (let i = 0; i < particles.length; i++) {
       for (let j = i + 1; j < particles.length; j++) {
         const dx = particles[i].x - particles[j].x;
@@ -483,7 +517,6 @@
       }
     }
 
-    // Сами частицы
     particles.forEach(p => {
       p.x += p.vx;
       p.y += p.vy;
@@ -504,23 +537,26 @@
   resize();
   draw();
 
-  /* ===== Модальное окно регистрации ===== */
+  /* ===== Модальное окно ===== */
   const overlay    = document.getElementById('modalOverlay');
   const openBtn    = document.getElementById('openModal');
   const closeBtn   = document.getElementById('closeModal');
   const form       = document.getElementById('registerForm');
   const formBox    = document.getElementById('formContainer');
   const successBox = document.getElementById('successMsg');
+  const serverErrorBox = document.getElementById('serverError');
+  const submitBtn  = form.querySelector('.btn-submit');
 
   function openModal() {
     overlay.classList.add('active');
     document.body.style.overflow = 'hidden';
-    // Сброс состояния при каждом открытии
     form.reset();
     form.querySelectorAll('input').forEach(i => i.classList.remove('error'));
+    serverErrorBox.classList.remove('show');
     formBox.style.display = '';
     successBox.classList.remove('show');
-    setTimeout(() => document.getElementById('name').focus(), 350);
+    submitBtn.disabled = false;
+    setTimeout(() => document.getElementById('surname').focus(), 350);
   }
 
   function closeModal() {
@@ -530,37 +566,34 @@
 
   openBtn.addEventListener('click', openModal);
   closeBtn.addEventListener('click', closeModal);
-
-  // Закрытие по клику на фон
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) closeModal();
   });
-
-  // Закрытие по Esc
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && overlay.classList.contains('active')) closeModal();
   });
 
-  // ===== Валидация формы =====
+  /* ===== Валидация ===== */
   const fields = {
-    name:     { el: document.getElementById('name'),     validate: v => v.trim().length >= 2 },
-    email:    { el: document.getElementById('email'),    validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
-    password: { el: document.getElementById('password'), validate: v => v.length >= 6 }
+    surname:          { el: document.getElementById('surname'),          validate: v => v.trim().length >= 2 },
+    name:             { el: document.getElementById('name'),             validate: v => v.trim().length >= 2 },
+    patronymic:       { el: document.getElementById('patronymic'),       validate: () => true },
+    password:         { el: document.getElementById('password'),         validate: v => v.length >= 6 },
+    password_confirm: { el: document.getElementById('password_confirm'), validate: v => v === document.getElementById('password').value && v.length > 0 }
   };
 
-  // Убираем ошибку при вводе
   Object.values(fields).forEach(({ el }) => {
     el.addEventListener('input', () => {
-      if (fields.name.el === el || fields.email.el === el || fields.password.el === el) {
-        if (el.value.trim() !== '') el.classList.remove('error');
-      }
+      if (el.value.trim() !== '') el.classList.remove('error');
     });
   });
 
-  form.addEventListener('submit', (e) => {
+  /* ===== Отправка на бэк ===== */
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    let valid = true;
+    serverErrorBox.classList.remove('show');
 
+    let valid = true;
     Object.values(fields).forEach(({ el, validate }) => {
       if (!validate(el.value)) {
         el.classList.add('error');
@@ -571,36 +604,46 @@
     });
 
     if (!valid) {
-      // Легкая тряска модалки
       const modal = overlay.querySelector('.modal');
       modal.style.animation = 'none';
-      modal.offsetHeight; // reflow
+      modal.offsetHeight;
       modal.style.animation = 'shake 0.4s ease';
       return;
     }
 
-    // Успешная "регистрация"
-    formBox.style.display = 'none';
-    successBox.classList.add('show');
+    const payload = {
+      surname:   fields.surname.el.value.trim(),
+      name:      fields.name.el.value.trim(),
+      patronymic: fields.patronymic.el.value.trim() || null,
+      password:  fields.password.el.value
+    };
 
-    // Автоматическое закрытие через 3 секунды
-    setTimeout(() => {
-      closeModal();
-    }, 3000);
-  });
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Регистрация...';
 
-  // Добавляем keyframes для тряски динамически
-  const styleSheet = document.createElement('style');
-  styleSheet.textContent = `
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%      { transform: translateX(-8px); }
-      40%      { transform: translateX(8px); }
-      60%      { transform: translateX(-5px); }
-      80%      { transform: translateX(5px); }
+    try {
+      const response = await fetch('http://localhost:8000/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({ detail: 'Ошибка сервера' }));
+        throw new Error(err.detail || `Ошибка ${response.status}`);
+      }
+
+      formBox.style.display = 'none';
+      successBox.classList.add('show');
+      setTimeout(() => closeModal(), 3000);
+
+    } catch (err) {
+      serverErrorBox.textContent = err.message;
+      serverErrorBox.classList.add('show');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Создать аккаунт';
     }
-  `;
-  document.head.appendChild(styleSheet);
+  });
 </script>
 </body>
 </html>
