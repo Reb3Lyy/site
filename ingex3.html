@@ -432,20 +432,20 @@
 
         <form id="registerForm" novalidate>
           <div class="form-group">
-            <label for="surname">Фамилия</label>
-            <input type="text" id="surname" name="surname" placeholder="Иванов" autocomplete="family-name">
+            <label for="first_name">Имя</label>
+            <input type="text" id="first_name" name="first_name" placeholder="Иван" autocomplete="given-name">
             <span class="error-msg">Минимум 2 символа</span>
           </div>
 
           <div class="form-group">
-            <label for="name">Имя</label>
-            <input type="text" id="name" name="name" placeholder="Иван" autocomplete="given-name">
+            <label for="last_name">Фамилия</label>
+            <input type="text" id="last_name" name="last_name" placeholder="Иванов" autocomplete="family-name">
             <span class="error-msg">Минимум 2 символа</span>
           </div>
 
           <div class="form-group">
-            <label for="patronymic">Отчество</label>
-            <input type="text" id="patronymic" name="patronymic" placeholder="Иванович (необязательно)" autocomplete="additional-name">
+            <label for="middle_name">Отчество</label>
+            <input type="text" id="middle_name" name="middle_name" placeholder="Иванович (необязательно)" autocomplete="additional-name">
           </div>
 
           <div class="form-group">
@@ -556,7 +556,7 @@
     formBox.style.display = '';
     successBox.classList.remove('show');
     submitBtn.disabled = false;
-    setTimeout(() => document.getElementById('surname').focus(), 350);
+    setTimeout(() => document.getElementById('first_name').focus(), 350);
   }
 
   function closeModal() {
@@ -575,9 +575,9 @@
 
   /* ===== Валидация ===== */
   const fields = {
-    surname:          { el: document.getElementById('surname'),          validate: v => v.trim().length >= 2 },
-    name:             { el: document.getElementById('name'),             validate: v => v.trim().length >= 2 },
-    patronymic:       { el: document.getElementById('patronymic'),       validate: () => true },
+    first_name:  { el: document.getElementById('first_name'),  validate: v => v.trim().length >= 2 },
+    last_name:   { el: document.getElementById('last_name'),   validate: v => v.trim().length >= 2 },
+    middle_name: { el: document.getElementById('middle_name'), validate: () => true },
     password:         { el: document.getElementById('password'),         validate: v => v.length >= 6 },
     password_confirm: { el: document.getElementById('password_confirm'), validate: v => v === document.getElementById('password').value && v.length > 0 }
   };
@@ -612,10 +612,10 @@
     }
 
     const payload = {
-      surname:   fields.surname.el.value.trim(),
-      name:      fields.name.el.value.trim(),
-      patronymic: fields.patronymic.el.value.trim() || null,
-      password:  fields.password.el.value
+      first_name:  fields.first_name.el.value.trim(),
+      last_name:   fields.last_name.el.value.trim(),
+      middle_name: fields.middle_name.el.value.trim() || null,
+      password:    fields.password.el.value
     };
 
     submitBtn.disabled = true;
