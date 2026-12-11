@@ -8,6 +8,7 @@ from passlib.context import CryptContext
 
 from models import UserCreate, UserResponse, Event, EventResponse
 from database import init_db, create_user, get_all_events
+from admin import router as admin_router
 
 app = FastAPI(title="Старт в науку API")
 
@@ -57,3 +58,5 @@ def get_events():
         for e in events_data
     ]
     return EventResponse(events=events)
+
+app.include_router(admin_router)
