@@ -433,30 +433,30 @@
         <form id="registerForm" novalidate>
           <div class="form-group">
             <label for="first_name">Имя</label>
-            <input type="text" id="first_name" name="first_name" placeholder="Иван" autocomplete="given-name">
+            <input type="text" id="first_name" name="first_name" placeholder="Иван" autocomplete="given-name" minlength="2" maxlength="50" required>
             <span class="error-msg">Минимум 2 символа</span>
           </div>
 
           <div class="form-group">
             <label for="last_name">Фамилия</label>
-            <input type="text" id="last_name" name="last_name" placeholder="Иванов" autocomplete="family-name">
+            <input type="text" id="last_name" name="last_name" placeholder="Иванов" autocomplete="family-name" minlength="2" maxlength="50" required>
             <span class="error-msg">Минимум 2 символа</span>
           </div>
 
           <div class="form-group">
             <label for="middle_name">Отчество</label>
-            <input type="text" id="middle_name" name="middle_name" placeholder="Иванович (необязательно)" autocomplete="additional-name">
+            <input type="text" id="middle_name" name="middle_name" placeholder="Иванович (необязательно)" autocomplete="additional-name" maxlength="50">
           </div>
 
           <div class="form-group">
             <label for="password">Пароль</label>
-            <input type="password" id="password" name="password" placeholder="Минимум 6 символов" autocomplete="new-password">
-            <span class="error-msg">Минимум 6 символов</span>
+            <input type="password" id="password" name="password" placeholder="Минимум 8 символов" autocomplete="new-password" minlength="8" maxlength="128" required>
+            <span class="error-msg">Минимум 8 символов</span>
           </div>
 
           <div class="form-group">
             <label for="password_confirm">Повторите пароль</label>
-            <input type="password" id="password_confirm" name="password_confirm" placeholder="Повторите пароль" autocomplete="new-password">
+            <input type="password" id="password_confirm" name="password_confirm" placeholder="Повторите пароль" autocomplete="new-password" minlength="8" maxlength="128" required>
             <span class="error-msg">Пароли не совпадают</span>
           </div>
 
@@ -574,19 +574,22 @@
   });
 
   /* ===== Валидация ===== */
-  const fields = {
-    first_name:  { el: document.getElementById('first_name'),  validate: v => v.trim().length >= 2 },
-    last_name:   { el: document.getElementById('last_name'),   validate: v => v.trim().length >= 2 },
-    middle_name: { el: document.getElementById('middle_name'), validate: () => true },
-    password:         { el: document.getElementById('password'),         validate: v => v.length >= 6 },
-    password_confirm: { el: document.getElementById('password_confirm'), validate: v => v === document.getElementById('password').value && v.length > 0 }
-  };
+  const MAX_LEN = { name: 50, password: 128 };
+const MIN_PASSWORD = 8;
 
-  Object.values(fields).forEach(({ el }) => {
-    el.addEventListener('input', () => {
-      if (el.value.trim() !== '') el.classList.remove('error');
-    });
-  });
+const fields = {
+  first_name:  { el: document.getElementById('first_name'),
+                 validate: v => v.trim().length >= 2 && v.trim().length <= MAX_LEN.name },
+  last_name:   { el: document.getElementById('last_name'),
+                 validate: v => v.trim().length >= 2 && v.trim().length <= MAX_LEN.name },
+  middle_name: { el: document.getElementById('middle_name'),
+                 validate: v => v.trim().length === 0 || v.trim().length <= MAX_LEN.name },
+  password:         { el: document.getElementById('password'),
+                      validate: v => v.length >= MIN_PASSWORD && v.length <= MAX_LEN.password },
+  password_confirm: { el: document.getElementById('password_confirm'),
+                      validate: v => v === document.getElementById('password').value
+                                    && v.length >= MIN_PASSWORD }
+};
 
   /* ===== Отправка на бэк ===== */
   form.addEventListener('submit', async (e) => {
