@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Старт в науку</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: system-ui, sans-serif;
+    background: #0a0e1a;
+    color: #e0e6f0;
+  }
+  
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    border-bottom: 1px solid #1a2540;
+  }
+  
+  .logo { font-size: 1.2rem; font-weight: 700; }
+  
+  nav { display: flex; gap: 24px; }
+  nav a { color: #8a9bb5; text-decoration: none; font-size: 0.9rem; }
+  nav a:hover { color: #00d4ff; }
+  
+  .hero {
+    padding: 80px 40px;
+    text-align: center;
+  }
+  
+  .hero h1 { font-size: 2.5rem; margin-bottom: 16px; }
+  .hero p { color: #8a9bb5; max-width: 500px; margin: 0 auto; }
+  
+  .events {
+    padding: 40px;
+  }
+  
+  .events h2 { font-size: 1.5rem; margin-bottom: 24px; }
+  
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  
+  .card {
+    border: 1px solid #1a2540;
+    border-radius: 8px;
+    padding: 20px;
+    background: #101828;
+  }
+  
+  .card .date { color: #00d4ff; font-size: 0.85rem; margin-bottom: 8px; }
+  .card h3 { font-size: 1rem; margin-bottom: 8px; }
+  .card .location { color: #5a6b85; font-size: 0.85rem; margin-bottom: 12px; }
+  .card a { color: #00d4ff; text-decoration: none; font-size: 0.85rem; }
+  
+  footer {
+    padding: 24px 40px;
+    border-top: 1px solid #1a2540;
+    color: #5a6b85;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Старт в науку</div>
+  <nav>
+    <a href="#">События</a>
+    <a href="#">О проекте</a>
+    <a href="#">Возможности</a>
+    <a href="#">Партнёры</a>
+    <a href="#">Контакты</a>
+  </nav>
+  <a href="ingex3.html">Кабинет</a>
+</header>
+
+<section class="hero">
+  <h1>Старт в науку</h1>
+  <p>Платформа для молодых учёных</p>
+</section>
+
+<section class="events">
+  <h2>События</h2>
+  <div class="grid" id="grid"></div>
+</section>
+
+<footer>
+  © 2026
+</footer>
+
+<script>
+  fetch('http://localhost:8000/api/events')
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('grid').innerHTML = data.events.map(e => `
+        <div class="card">
+          <div class="date">${e.date_start}</div>
+          <h3>${e.title}</h3>
+          <div class="location">${e.location}</div>
+          <a href="#">Подробнее</a>
+        </div>
+      `).join('');
+    })
+    .catch(() => {
+      document.getElementById('grid').innerHTML = 'Бэк не отвечает';
+    });
+</script>
+
+</body>
+</html>

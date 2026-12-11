@@ -621,7 +621,7 @@
     submitBtn.disabled = true;
     submitBtn.textContent = 'Регистрация...';
 
-    try {
+        try {
       const response = await fetch('http://localhost:8000/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -633,9 +633,20 @@
         throw new Error(err.detail || `Ошибка ${response.status}`);
       }
 
+      // Сохраняем пользователя
+      localStorage.setItem('user', JSON.stringify({
+        first_name: payload.first_name,
+        last_name: payload.last_name,
+        middle_name: payload.middle_name
+      }));
+
       formBox.style.display = 'none';
       successBox.classList.add('show');
-      setTimeout(() => closeModal(), 3000);
+
+      // Редирект на главную
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 1500);
 
     } catch (err) {
       serverErrorBox.textContent = err.message;
